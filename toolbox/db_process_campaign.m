@@ -23,7 +23,11 @@ arguments
     opts.preproc_overwrite logical = false
     opts.preproc_flag logical = true
     opts.min_pressure_limit {mustBeNumeric} = 1
-end
+    opts.total_filter_lims (1,2) {mustBeNumeric, mustBeReal, mustBeFinite} = [1/30, 1/2]
+    opts.IG_filter_lims (1,2) {mustBeNumeric, mustBeReal, mustBeFinite} = [1/300, 1/30]
+    opts.AQ_tilt_limit {mustBeNumeric} = 30
+    opts.AW_tilt_limit {mustBeNumeric} = 30
+end 
 
 mounting_height = opts.mounting_height;  %m
 
@@ -223,12 +227,14 @@ else
             data = wsa_awac_read(files_dir, ...                                    
                                 'do_plot', true, ...
                                 'save_plot_dir', save_plot_dir, ...
-                                'min_pressure_limit', opts.min_pressure_limit);
+                                'min_pressure_limit', opts.min_pressure_limit, ...
+                                'tilt_limit', opts.AW_tilt_limit);
         case "AQUADOPP"
             data = wsa_aquadopp_read(files_dir, ...                                  
                                 'do_plot', true, ...
                                 'save_plot_dir', save_plot_dir, ...
-                                'min_pressure_limit', opts.min_pressure_limit);
+                                'min_pressure_limit', opts.min_pressure_limit, ...
+                                'tilt_limit', opts.AQ_tilt_limit);
         case "RBR"
             data = wsa_rbr_read(files_dir, ...
                                 'do_plot', true, ...
@@ -426,7 +432,9 @@ if opts.preproc_flag
     end
 
     if ~preproc_status || opts.preproc_overwrite
-        proc_info = wsa_nc_preprocess(ncfile_to_process);
+        proc_info = wsa_nc_preprocess(ncfile_to_process, ...
+                                        'total_filter_lims', opts.total_filter_lims, ...
+                                        'IG_filter_lims', opts.IG_filter_lims);
 
         %Indicar en el archivo .nc que se preprocesó la campaña
         ncwriteatt(ncfile_to_process, '/', 'preprocessing_status', double(true));
